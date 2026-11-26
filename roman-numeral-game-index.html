@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roman Numeral Challenge</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--text:#2a2118;--muted:#7a6e60;--accent:#8c2f23;--accent-t:#fff;--ok:#2e7d4f;--bad:#b3261e;--line:#e3dccf;--gold:#b8860b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1713;--card:#272019;--text:#f2ebe0;--muted:#a79b8a;--accent:#d9674f;--accent-t:#1b1713;--ok:#6cc58f;--bad:#f2877f;--line:#3a3128;--gold:#e8c14a}}
+:root[data-theme="dark"]{--bg:#1b1713;--card:#272019;--text:#f2ebe0;--muted:#a79b8a;--accent:#d9674f;--accent-t:#1b1713;--ok:#6cc58f;--bad:#f2877f;--line:#3a3128;--gold:#e8c14a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times New Roman",serif}
+main{max-width:460px;margin:0 auto;padding:20px 16px 32px}
+h1{font-size:1.3rem;margin:0 0 12px;text-align:center;letter-spacing:.03em}
+.row{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+.row button{flex:1;padding:9px 4px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;font:inherit;font-size:.85rem;cursor:pointer}
+.row button.on{background:var(--accent);color:var(--accent-t);border-color:var(--accent)}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin-bottom:8px}
+.hud div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 2px;font-size:.7rem;color:var(--muted)}
+.hud b{display:block;font-size:1.05rem;color:var(--text)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;width:100%;background:var(--ok);transition:background .3s}
+.sub{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;text-align:center}
+.q{font-size:3rem;font-weight:bold;line-height:1.1;word-break:break-all}
+.ans{min-height:3.2rem;margin:14px 0 6px;font-size:2rem;letter-spacing:.1em;border-bottom:2px solid var(--line);padding-bottom:6px;word-break:break-all}
+.msg{min-height:1.5rem;font-size:.92rem;margin-bottom:10px;text-align:left;line-height:1.45}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.gold{color:var(--gold)}
+.keys{display:grid;gap:8px}
+.keys button,.act button,.big{padding:12px 0;font:inherit;font-size:1.15rem;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer}
+.keys button:active{transform:scale(.96)}
+.act{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.act button{font-size:.95rem}
+.go,.big{background:var(--accent)!important;color:var(--accent-t)!important;border-color:var(--accent)!important;font-weight:bold}
+.big{width:100%;margin-top:12px;font-size:1.1rem}
+.menu h2{margin:4px 0 6px;font-size:1.5rem}
+.menu p{color:var(--muted);font-size:.9rem;line-height:1.5;margin:6px 0}
+.final{font-size:2.6rem;font-weight:bold;margin:6px 0}
+.pop{animation:pop .35s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){.pop,.shake{animation:none}}
+details{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.9rem;line-height:1.5}
+summary{cursor:pointer;font-weight:bold}
+table{border-collapse:collapse;margin:8px 0}
+td{padding:2px 10px 2px 0}
+.hidden{display:none}
+.pw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.pw button{padding:9px 0;font:inherit;font-size:.9rem;border-radius:10px;border:1px solid var(--gold);background:var(--bg);color:var(--text);cursor:pointer}
+.pw button:disabled{opacity:.4;cursor:default;border-color:var(--line)}
+.card.boss{border:2px solid var(--gold);box-shadow:0 0 14px var(--gold)}
+.tag{display:none;color:var(--gold);font-weight:bold;letter-spacing:.12em;font-size:.78rem;margin-bottom:6px}
+.card.boss .tag{display:block}
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:16px}
+.sg div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 2px;font-size:.68rem;color:var(--muted)}
+.sg b{display:block;font-size:.95rem;color:var(--text);margin-top:2px}
+.lb{margin-top:14px;text-align:left}
+.lb h3{margin:0 0 6px;font-size:.95rem;text-align:center}
+.lr{display:flex;justify-content:space-between;gap:8px;font-size:.85rem;padding:5px 2px;border-bottom:1px solid var(--line)}
+.small{margin-top:14px;background:none;border:none;color:var(--muted);font:inherit;font-size:.78rem;text-decoration:underline;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+  <h1>Roman Numeral Challenge</h1>
+
+  <section id="menu" class="card menu">
+    <h2 id="mtitle">Ready?</h2>
+    <p id="mtext">You have 3 lives. Answer fast for bonus points and build a combo. Every 5 correct answers is a new level with bigger numbers and less time. Climb the ranks from Plebeian to Emperor, use power-ups when stuck, and beat the boss rounds for triple points.</p>
+    <div class="final hidden" id="final">0</div>
+    <p id="mstats"></p>
+    <div class="row" id="dirs" style="margin-top:12px">
+      <button data-dir="n2r" class="on">Number → Roman</button>
+      <button data-dir="r2n">Roman → Number</button>
+    </div>
+    <button class="big" id="start">Start game</button>
+    <div class="sg" id="sg"></div>
+    <div class="lb" id="lb"></div>
+    <button class="small" id="reset">Reset saved data</button>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="hud">
+      <div>Score<b id="score">0</b></div>
+      <div>Level<b id="level">1</b></div>
+      <div>Lives<b id="lives">♥♥♥</b></div>
+      <div>Combo<b id="combo">x1</b></div>
+    </div>
+    <div class="bar"><i id="fill"></i></div>
+    <div class="sub"><span id="lvlprog">Level 1 · 0/5</span><span>Best <span id="bestlive">0</span> · <span id="tleft">0</span>s left</span></div>
+    <div class="card" id="card">
+      <div class="tag">⚔ BOSS ROUND · TRIPLE POINTS</div>
+      <div class="q" id="q">–</div>
+      <div class="ans" id="ans"></div>
+      <div class="msg" id="msg"></div>
+      <div class="keys" id="keys"></div>
+      <div class="pw"><button id="pwTime">⏱ +8s (<span id="nTime">1</span>)</button><button id="pwHint">💡 Hint (<span id="nHint">1</span>)</button></div>
+      <div class="act">
+        <button id="del">⌫ Delete</button>
+        <button id="skip">Skip (-♥)</button>
+        <button id="submit" class="go">Check</button>
+      </div>
+    </div>
+  </section>
+
+  <details>
+    <summary>Rules cheat sheet</summary>
+    <table>
+      <tr><td>I = 1</td><td>V = 5</td><td>X = 10</td></tr>
+      <tr><td>L = 50</td><td>C = 100</td><td>D = 500</td></tr>
+      <tr><td>M = 1000</td><td></td><td></td></tr>
+    </table>
+    <div>Symbols are added from largest to smallest: 17 = X + V + I + I = XVII.</div>
+    <div style="margin-top:6px">A smaller symbol before a larger one is subtracted: IV = 4, IX = 9, XL = 40, XC = 90, CD = 400, CM = 900. Only I, X and C can be subtracted.</div>
+    <div style="margin-top:6px">Never repeat a symbol more than three times in a row, so 4 is IV, not IIII.</div>
+    <div style="margin-top:6px">Scoring: 100 points plus 5 per second left, times your combo. The combo grows by 0.5 every 3 correct answers in a row (max x4) and resets on a mistake.</div>
+    <div style="margin-top:6px">Power-ups: ⏱ adds 8 seconds. 💡 reveals the next correct symbol or digit but halves the points for that question. You earn a ⏱ every 5 correct in a row and a 💡 every level up.</div>
+    <div style="margin-top:6px">Boss rounds: the last question of every 3rd level is a tricky number with extra time and triple points.</div>
+    <div style="margin-top:6px">Ranks: Plebeian, Legionary (500), Optio (1,500), Centurion (3,000), Tribune (6,000), Senator (10,000), Consul (16,000), Emperor (25,000).</div>
+  </details>
+</main>
+<script>
+(function(){
+  var vals=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];
+  var sym={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};
+  var ranges=[20,50,100,300,1000,2000,3999];
+  function toRoman(n){var s="";for(var i=0;i<vals.length;i++){while(n>=vals[i][0]){s+=vals[i][1];n-=vals[i][0];}}return s;}
+  function fromRoman(s){var t=0;for(var i=0;i<s.length;i++){var a=sym[s[i]],b=sym[s[i+1]]||0;t+=a<b?-a:a;}return t;}
+  function breakdown(n){var p=[],sub=false;for(var i=0;i<vals.length;i++){while(n>=vals[i][0]){p.push(vals[i][1]+" ("+vals[i][0]+")");if(vals[i][1].length===2)sub=true;n-=vals[i][0];}}return{text:p.join(" + "),sub:sub};}
+  var $=function(id){return document.getElementById(id)};
+  var dir="n2r",cur=0,input="",score=0,lives=3,level=1,solved=0,streak=0,state="idle",tStart=0,tMax=24,raf=null,auto=null,best=0,gameOverPending=false,timeBoosts=1,hints=1,hintUsed=false,boss=false,rankIdx=0;
+  var ranks=[[0,"Plebeian"],[500,"Legionary"],[1500,"Optio"],[3000,"Centurion"],[6000,"Tribune"],[10000,"Senator"],[16000,"Consul"],[25000,"Emperor"]];
+  function rankFor(s){var r=0;for(var i=0;i<ranks.length;i++)if(s>=ranks[i][0])r=i;return r;}
+  function subCount(n){var c=0;for(var i=0;i<vals.length;i++){while(n>=vals[i][0]){if(vals[i][1].length===2)c++;n-=vals[i][0];}}return c;}
+  function bossNumber(max){var lo=Math.floor(max/2);for(var k=0;k<300;k++){var n=lo+1+Math.floor(Math.random()*(max-lo));if(subCount(n)>=2)return n;}return max;}
+  var save={runs:[],games:0,correct:0,wrong:0,bestStreak:0,maxLevel:0,dir:"n2r"},runEntry=null;
+  try{var raw=localStorage.getItem("roman-save-v1");if(raw){var o=JSON.parse(raw);if(o&&typeof o==="object"){for(var k in save)if(o[k]!==undefined)save[k]=o[k];}}}catch(e){}
+  if(!Array.isArray(save.runs))save.runs=[];
+  try{best=parseInt(localStorage.getItem("roman-best-score")||"0",10)||0;}catch(e){}
+  save.runs.forEach(function(r){if(r&&r.s>best)best=r.s;});
+  if(save.dir==="r2n")dir="r2n";
+  function persist(){try{localStorage.setItem("roman-save-v1",JSON.stringify(save));localStorage.setItem("roman-best-score",String(best));}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+  function recordRun(){
+    if(score<=0)return;
+    if(!runEntry)runEntry={};
+    runEntry.s=score;runEntry.l=level;runEntry.r=ranks[rankIdx][1];runEntry.d=Date.now();
+    if(save.runs.indexOf(runEntry)<0)save.runs.push(runEntry);
+    save.runs.sort(function(a,b){return b.s-a.s;});save.runs=save.runs.slice(0,10);
+    if(level>save.maxLevel)save.maxLevel=level;
+    persist();
+  }
+  function renderMenu(){
+    var n=save.correct+save.wrong,acc=n?Math.round(save.correct/n*100)+"%":"–";
+    var cells=[["Best score",best||"–"],["Top rank",best?ranks[rankFor(best)][1]:"–"],["Highest level",save.maxLevel||"–"],["Games played",save.games||"–"],["Accuracy",acc],["Best streak",save.bestStreak||"–"]];
+    $("sg").innerHTML=cells.map(function(c){return "<div>"+esc(c[0])+"<b>"+esc(c[1])+"</b></div>";}).join("");
+    var top=save.runs.slice(0,5);
+    $("lb").innerHTML=top.length?"<h3>Your top runs</h3>"+top.map(function(r,i){var d=new Date(r.d);return "<div class=\"lr\"><span>"+(i+1)+". "+esc(r.s)+"</span><span>Lv "+esc(r.l)+" · "+esc(r.r)+"</span><span>"+esc(d.toLocaleDateString(undefined,{day:"numeric",month:"short"}))+"</span></div>";}).join(""):"";
+  }
+  function mult(){return Math.min(4,1+Math.floor(streak/3)*0.5);}
+  function fmtMult(){var m=mult();return "x"+(m%1?m.toFixed(1):m);}
+  function hearts(){var s="";for(var i=0;i<3;i++)s+=i<lives?"♥":"♡";return s;}
+  function hud(){
+    $("score").textContent=score;$("level").textContent=level;$("lives").textContent=hearts();$("combo").textContent=fmtMult();
+    $("lvlprog").textContent="Level "+level+" · "+solved+"/5 · "+ranks[rankIdx][1];$("nTime").textContent=timeBoosts;$("bestlive").textContent=score>best?score+" 🏆":best;$("nHint").textContent=hints;$("pwTime").disabled=!(state==="ask"&&timeBoosts>0);$("pwHint").disabled=!(state==="ask"&&hints>0);
+  }
+  function bump(id,cls){var e=$(id);e.classList.remove(cls);void e.offsetWidth;e.classList.add(cls);}
+  function buildKeys(){
+    var k=$("keys");k.innerHTML="";
+    var set=dir==="n2r"?["I","V","X","L","C","D","M"]:["1","2","3","4","5","6","7","8","9","0"];
+    k.style.gridTemplateColumns=dir==="n2r"?"repeat(4,1fr)":"repeat(5,1fr)";
+    set.forEach(function(c){var b=document.createElement("button");b.textContent=c;b.onclick=function(){add(c)};k.appendChild(b);});
+  }
+  function tick(){
+    if(state!=="ask")return;
+    var left=Math.max(0,tMax-(Date.now()-tStart)/1000),pct=left/tMax*100;
+    $("fill").style.width=pct+"%";
+    $("fill").style.background=pct>50?"var(--ok)":pct>25?"var(--gold)":"var(--bad)";
+    $("tleft").textContent=left.toFixed(1);
+    if(left<=0){finish(false,"timeout");return;}
+    raf=requestAnimationFrame(tick);
+  }
+  function next(){
+    clearTimeout(auto);cancelAnimationFrame(raf);
+    if(gameOverPending||lives<=0){gameOver();return;}
+    var max=ranges[Math.min(level-1,ranges.length-1)];
+    boss=(solved===4&&level%3===0);hintUsed=false;
+    cur=boss?bossNumber(max):1+Math.floor(Math.random()*max);input="";state="ask";
+    $("card").classList.toggle("boss",boss);
+    tMax=Math.max(8,24-2*(level-1))+(boss?6:0);
+    $("q").textContent=dir==="n2r"?cur:toRoman(cur);
+    $("msg").textContent="";$("msg").className="msg";$("submit").textContent="Check";
+    tStart=Date.now();hud();render();tick();
+  }
+  function render(){$("ans").textContent=input;}
+  function explain(){
+    var b=breakdown(cur),r=toRoman(cur),h;
+    if(dir==="n2r"){
+      h=cur+" = "+r+". ";
+      if(input&&/^[IVXLCDM]+$/.test(input)&&fromRoman(input)===cur)h="Right value, but not standard form. "+h;
+      h+="Breakdown: "+b.text+".";
+    }else{h="That numeral is "+cur+". Breakdown: "+b.text+".";}
+    if(b.sub)h+=" Pairs like CM, XC and IV are subtractive: the smaller symbol is taken away from the larger.";
+    return h;
+  }
+  function finish(ok,why){
+    cancelAnimationFrame(raf);state="review";
+    var left=Math.max(0,tMax-(Date.now()-tStart)/1000);
+    if(ok){
+      streak++;
+      var pts=Math.round((100+Math.round(left)*5)*mult()*(boss?3:1)*(hintUsed?0.5:1));
+      score+=pts;solved++;
+      var msg=(boss?"Boss defeated! ":"Correct! ")+"+"+pts+" points.";
+      save.correct++;if(streak>save.bestStreak)save.bestStreak=streak;persist();
+      if(streak%5===0){timeBoosts++;msg+=" +1 ⏱ power-up.";}
+      if(solved>=5){solved=0;level++;hints++;msg+=" LEVEL UP! +1 💡 hint. Level "+level+" has bigger numbers and less time.";$("msg").className="msg gold";bump("level","pop");}
+      else $("msg").className=boss?"msg gold":"msg ok";
+      var ri=rankFor(score);
+      if(ri>rankIdx){rankIdx=ri;msg+=" NEW RANK: "+ranks[ri][1]+"!";$("msg").className="msg gold";}
+      if(streak>0&&streak%3===0&&mult()<=4)bump("combo","pop");
+      $("msg").textContent=msg;bump("score","pop");hud();
+      auto=setTimeout(next,solved===0?1500:850);
+    }else{
+      streak=0;lives--;save.wrong++;persist();
+      var lead=why==="timeout"?"Time is up! ":why==="skip"?"Skipped. ":"Not quite. ";
+      $("msg").className="msg bad";$("msg").textContent=lead+explain();
+      bump("card","shake");bump("lives","pop");hud();
+      if(lives<=0){gameOverPending=true;$("submit").textContent="See results";}
+      else $("submit").textContent="Next →";
+    }
+  }
+  function add(c){if(state!=="ask")return;if(input.length<(dir==="n2r"?20:4)){input+=c;render();}}
+  function del(){if(state!=="ask")return;input=input.slice(0,-1);render();}
+  function check(){
+    if(state==="review"){next();return;}
+    if(state!=="ask")return;
+    if(!input){$("msg").className="msg bad";$("msg").textContent="Enter an answer first.";return;}
+    finish(dir==="n2r"?input===toRoman(cur):parseInt(input,10)===cur,"wrong");
+  }
+  function gameOver(){
+    state="over";gameOverPending=false;
+    var prevBest=best,newBest=score>best&&score>0;
+    if(newBest){best=score;}recordRun();
+    $("game").classList.add("hidden");$("menu").classList.remove("hidden");
+    $("mtitle").textContent="Game over";
+    $("mtext").textContent=newBest?(prevBest>0?"New high score! You beat your old best of "+prevBest+".":"First high score saved!"):(best>0?"You finished "+(best-score)+" points short of your best ("+best+"). Try again!":"Nice run. Can you beat your best?");
+    $("final").classList.remove("hidden");$("final").textContent=score;
+    $("mstats").textContent="Rank: "+ranks[rankIdx][1]+" · Level "+level+" · Best score "+best+(ranks[rankIdx+1]?" · "+(ranks[rankIdx+1][0]-score)+" points short of "+ranks[rankIdx+1][1]:"");
+    $("start").textContent="Play again";renderMenu();
+  }
+  function startGame(){
+    score=0;lives=3;level=1;solved=0;streak=0;gameOverPending=false;timeBoosts=1;hints=1;rankIdx=0;boss=false;runEntry=null;save.games++;persist();
+    $("menu").classList.add("hidden");$("game").classList.remove("hidden");
+    buildKeys();next();
+  }
+  function useTime(){if(state!=="ask"||timeBoosts<1)return;timeBoosts--;tMax+=8;hud();}
+  function useHint(){
+    if(state!=="ask"||hints<1)return;
+    var t=dir==="n2r"?toRoman(cur):String(cur);
+    if(t.length<2||(input.length>0&&input===t.slice(0,t.length-1))){$("msg").className="msg bad";$("msg").textContent="A hint would give the whole answer away.";return;}
+    var n=(input.length>0&&t.indexOf(input)===0)?input.length+1:1;
+    input=t.slice(0,n);hints--;hintUsed=true;render();hud();
+    $("msg").className="msg";$("msg").textContent="Hint used: points for this question are halved.";
+  }
+  $("pwTime").onclick=useTime;$("pwHint").onclick=useHint;
+  var resetArm=false;
+  $("reset").onclick=function(){
+    if(!resetArm){resetArm=true;$("reset").textContent="Tap again to erase all saved scores";setTimeout(function(){resetArm=false;$("reset").textContent="Reset saved data";},4000);return;}
+    save={runs:[],games:0,correct:0,wrong:0,bestStreak:0,maxLevel:0,dir:dir};best=0;persist();
+    resetArm=false;$("reset").textContent="Reset saved data";$("mstats").textContent="";$("mtext").textContent="Saved data erased. Fresh start!";$("final").classList.add("hidden");renderMenu();
+  };
+  $("start").onclick=startGame;
+  $("del").onclick=del;$("submit").onclick=check;
+  $("skip").onclick=function(){if(state==="ask")finish(false,"skip");else if(state==="review")next();};
+  $("dirs").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    dir=b.getAttribute("data-dir");save.dir=dir;persist();
+    Array.prototype.forEach.call($("dirs").children,function(x){x.classList.toggle("on",x===b)});
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.ctrlKey||e.metaKey)return;
+    if(state==="idle"||state==="over"){if(e.key==="Enter")startGame();return;}
+    if(e.key==="Enter"){check();}
+    else if(e.key==="Backspace"){del();}
+    else if(dir==="n2r"&&/^[ivxlcdm]$/i.test(e.key)){add(e.key.toUpperCase());}
+    else if(dir==="r2n"&&/^[0-9]$/.test(e.key)){add(e.key);}
+  });
+  $("mstats").textContent=best?"Welcome back! Best score "+best+" · Top rank "+ranks[rankFor(best)][1]:"";
+  Array.prototype.forEach.call($("dirs").children,function(x){x.classList.toggle("on",x.getAttribute("data-dir")===dir)});
+  renderMenu();
+  function saveInProgress(){if(state==="ask"||state==="review")recordRun();}
+  window.addEventListener("pagehide",saveInProgress);
+  document.addEventListener("visibilitychange",function(){if(document.hidden)saveInProgress();});
+})();
+</script>
+</body>
+</html>
